@@ -116,6 +116,7 @@ impl From<ModelSpec> for String {
 
 /// One entry of the curated catalog (`models.toml`).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[expect(clippy::struct_excessive_bools, reason = "independent properties")]
 pub struct CatalogEntry {
     pub id: String,
     /// Human name, e.g. "Parakeet Unified 0.6B (English)".
@@ -140,6 +141,10 @@ pub struct CatalogEntry {
     /// a Language row in the settings window.
     #[serde(default)]
     pub language_hint: bool,
+    /// The model can leave fillers, repeated words and false starts out
+    /// (`[model] style`); only these get a Style row in the settings window.
+    #[serde(default)]
+    pub clean_style: bool,
     /// Its tag among Handy's picks for English dictation, if it is one.
     #[serde(default)]
     pub role: Option<Role>,

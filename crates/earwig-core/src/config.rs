@@ -10,7 +10,7 @@ use std::path::{Path, PathBuf};
 use anyhow::Context as _;
 use serde::{Deserialize, Serialize};
 
-use crate::engine::Backend;
+use crate::engine::{Backend, TranscriptStyle};
 use crate::models::ModelSpec;
 use crate::replacements;
 
@@ -128,6 +128,9 @@ pub struct ModelConfig {
     pub backend: Backend,
     /// Language hint for multilingual models.
     pub language: Option<String>,
+    /// Whether a model that can leave fillers, repeated words and false
+    /// starts out does so.
+    pub style: TranscriptStyle,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -547,6 +550,7 @@ fn schema_table() -> toml::Table {
             model: Some(ModelSpec::Curated { id: "x".into() }),
             backend: Backend::default(),
             language: Some(String::new()),
+            style: TranscriptStyle::default(),
         },
         insert: InsertConfig {
             method: InsertSetting::default(),

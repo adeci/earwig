@@ -338,6 +338,7 @@ fn wanted_model(models: &ModelManager, config: &Config) -> ModelRequest {
         options: EngineOptions {
             backend: config.model.backend,
             language: config.model.language.clone(),
+            style: config.model.style,
         },
     }
 }

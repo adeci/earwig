@@ -11,7 +11,9 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 
 use anyhow::Context as _;
-use earwig_core::engine::{Backend, EngineFactory, EngineOptions, Model, ModelInfo, Partial};
+use earwig_core::engine::{
+    Backend, EngineFactory, EngineOptions, Model, ModelInfo, Partial, TranscriptStyle,
+};
 use transcribe_cpp as tc;
 
 /// `general.architecture` values transcribe.cpp 0.6.0 transcribes: its
@@ -167,6 +169,17 @@ fn timestamps_for(architecture: &str) -> tc::TimestampKind {
     }
 }
 
+/// The style a run asks for: the configured one where the model has styles.
+/// Elsewhere the engine would warn on every run and write as the model does
+/// anyway, so it is asked for nothing.
+fn transcript_style(style: TranscriptStyle, supported: bool) -> tc::TranscriptStyle {
+    match style {
+        _ if !supported => tc::TranscriptStyle::Default,
+        TranscriptStyle::Verbatim => tc::TranscriptStyle::Verbatim,
+        TranscriptStyle::Clean => tc::TranscriptStyle::Clean,
+    }
+}
+
 enum Job {
     Begin {
         generation: u64,
@@ -281,9 +294,14 @@ impl TranscribeModel {
             .unwrap_or(0)
             .saturating_mul(earwig_core::SAMPLE_RATE as usize / 1000);
         let mut session = model.session().context("creating a session")?;
+        let styles = model.supports(tc::Feature::TranscriptStyle);
+        if options.style == TranscriptStyle::Clean && !styles {
+            log::warn!("the model has no clean style; ignoring [model] style");
+        }
         let run = tc::RunOptions {
             language,
             timestamps: timestamps_for(&info.architecture),
+            transcript_style: transcript_style(options.style, styles),
             ..tc::RunOptions::default()
         };
         // A first decode builds the GPU's pipelines, which can take seconds the

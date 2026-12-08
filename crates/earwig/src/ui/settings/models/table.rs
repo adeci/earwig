@@ -31,6 +31,8 @@ pub(super) struct Row {
     pub(super) languages: Vec<String>,
     /// It takes a language hint (`[model] language`).
     pub(super) language_hint: bool,
+    /// It can leave fillers and repeated words out (`[model] style`).
+    pub(super) clean_style: bool,
     /// Bytes; 0 when unknown.
     pub(super) size: u64,
     pub(super) place: Place,
@@ -48,6 +50,7 @@ impl Row {
             streaming: entry.streaming,
             languages: entry.languages.clone(),
             language_hint: entry.language_hint,
+            clean_style: entry.clean_style,
             size: entry.size,
             place: Place::Remote,
             benchmark: entry.benchmark,
@@ -89,6 +92,7 @@ impl Row {
             streaming: false,
             languages: Vec::new(),
             language_hint: false,
+            clean_style: false,
             size,
             place: Place::Remote,
             benchmark: None,

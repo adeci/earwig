@@ -2,7 +2,7 @@
 //! meters and buttons.
 
 use earwig_core::config::{Config, ModelConfig};
-use earwig_core::engine::Backend;
+use earwig_core::engine::{Backend, TranscriptStyle};
 use earwig_core::events::ModelStatus;
 use earwig_core::models::benchmark::{DICTATION_SECONDS, GRADE_CEILINGS, SPEED_CUTOFFS, STEPS};
 use earwig_core::models::{CatalogEntry, ModelSpec, Tier};
@@ -53,6 +53,7 @@ pub fn page(view: &Entity<ModelsPage>, settings: &Config, cx: &App) -> SettingPa
     let locks = Locks {
         model: is_locked(cx, "model.model"),
         language: is_locked(cx, "model.language"),
+        style: is_locked(cx, "model.style"),
     };
     SettingPage::new("Models")
         .icon(IconName::Cpu)
@@ -72,6 +73,7 @@ pub fn page(view: &Entity<ModelsPage>, settings: &Config, cx: &App) -> SettingPa
 struct Locks {
     model: bool,
     language: bool,
+    style: bool,
 }
 
 /// What the rows of one render share.
@@ -83,6 +85,7 @@ struct Frame<'a> {
     status: &'a ModelStatus,
     catalog: &'a [CatalogEntry],
     language: Option<&'a str>,
+    style: TranscriptStyle,
     locks: Locks,
     /// Which of Handy's speeds the speed dots show.
     tier: Tier,
@@ -121,6 +124,7 @@ fn render(
         status,
         catalog,
         language: model.language.as_deref(),
+        style: model.style,
         locks,
         tier: tier(status, model.backend),
     };
@@ -387,6 +391,7 @@ fn render_row(frame: &Frame, row: &Row, cx: &App) -> AnyElement {
     let (line, line_color) = row_line(frame, row, asking, cx);
     let language = (in_use && row.language_hint && row.multilingual())
         .then(|| language_picker(&row.languages, frame.language, frame.locks.language));
+    let style = (in_use && row.clean_style).then(|| style_picker(frame.style, frame.locks.style));
     // The next step while the model in use is not on disk, unless it is a local file.
     let fetch = (active
         && row.place == Place::Remote
@@ -445,6 +450,7 @@ fn render_row(frame: &Frame, row: &Row, cx: &App) -> AnyElement {
                         }),
                 )
                 .children(language)
+                .children(style)
                 .children(fetch),
         )
         .child(if asking {
@@ -786,6 +792,38 @@ fn language_picker(languages: &[String], configured: Option<&str>, locked: bool)
                             menu.item(menu_item(value, label, *value == current))
                         })
                         .scrollable(true)
+                }),
+        )
+        .into_any_element()
+}
+
+/// The Style line of the model in use, for a model that has a clean style.
+fn style_picker(configured: TranscriptStyle, locked: bool) -> AnyElement {
+    let label = |style| match style {
+        TranscriptStyle::Verbatim => "Verbatim",
+        TranscriptStyle::Clean => "Clean",
+    };
+    let menu_item = move |style| {
+        PopupMenuItem::new(label(style))
+            .checked(style == configured)
+            .on_click(move |_, _, cx| edit_config(cx, |c| c.model.style = style))
+    };
+    h_flex()
+        .pt_1()
+        .gap_2()
+        .text_xs()
+        .child("Style")
+        .child(
+            Button::new("style")
+                .label(label(configured))
+                .dropdown_caret(true)
+                .outline()
+                .xsmall()
+                .disabled(locked)
+                .tooltip("Clean leaves out fillers, repeated words and false starts")
+                .dropdown_menu_with_anchor(Anchor::TopLeft, move |menu, _, _| {
+                    menu.item(menu_item(TranscriptStyle::Verbatim))
+                        .item(menu_item(TranscriptStyle::Clean))
                 }),
         )
         .into_any_element()

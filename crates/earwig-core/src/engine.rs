@@ -22,6 +22,8 @@ pub struct EngineOptions {
     /// BCP-47 language hint for multilingual models; `None` lets the model
     /// detect or use its only language.
     pub language: Option<String>,
+    /// Applies to models that offer both styles; the rest write as they do.
+    pub style: TranscriptStyle,
 }
 
 /// Also `[model] backend`.
@@ -32,6 +34,17 @@ pub enum Backend {
     Auto,
     Cpu,
     Gpu,
+}
+
+/// Also `[model] style`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum TranscriptStyle {
+    /// What was said, as it was said.
+    #[default]
+    Verbatim,
+    /// Without fillers, repeated words and false starts.
+    Clean,
 }
 
 /// A loaded model. Owned by the daemon's engine thread.

@@ -197,6 +197,7 @@ pub fn transcribe_files(wavs: &[PathBuf], backend: Option<&str>) -> anyhow::Resu
     let options = EngineOptions {
         backend,
         language: settings.model.language.clone(),
+        style: settings.model.style,
     };
     let started = Instant::now();
     let mut model = TranscribeEngine::new().load(&path, &options)?;
