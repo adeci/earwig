@@ -14,13 +14,15 @@ use anyhow::Context as _;
 use earwig_core::engine::{Backend, EngineFactory, EngineOptions, Model, ModelInfo, Partial};
 use transcribe_cpp as tc;
 
-/// `general.architecture` values transcribe.cpp 0.4.1 transcribes: its
-/// family table without the diarization (`sortformer`), language-ID
-/// (`ecapa_tdnn`) and VAD (`silero_vad`) families. Update with the crate.
+/// `general.architecture` values transcribe.cpp 0.6.0 transcribes: its
+/// family table without the diarization (`sortformer`, `nemotron3_diar`),
+/// language-ID (`ecapa_tdnn`), VAD (`silero_vad`, `sava`) and turn-detection
+/// (`sava`, `smart_turn`) families. Update with the crate.
 const ASR_ARCHITECTURES: &[&str] = &[
     "canary",
     "canary_qwen",
     "cohere_asr",
+    "cohere_v2",
     "funasr_nano",
     "gigaam",
     "granite_speech",
@@ -44,6 +46,10 @@ const PREVIEW_INTERVAL: Duration = Duration::from_secs(1);
 /// Peak amplitude below -60 dBFS (matching `earwig_core::spectrum`'s silence
 /// floor): muted or digitally silent audio that cannot contain speech.
 const SILENCE_PEAK: f32 = 1e-3;
+
+/// Less audio than this (20 ms) cannot hold a word and is not decoded: Cohere
+/// Transcribe 2 refuses it as invalid, needing two 10 ms frames.
+const MIN_DECODE_SAMPLES: usize = earwig_core::SAMPLE_RATE as usize / 50;
 
 /// Cheap to create: nothing is initialized until a model loads.
 #[derive(Debug, Default)]
@@ -146,6 +152,19 @@ fn listed_language(lang: &str, listed: &[String]) -> Option<String> {
         );
     }
     regional.cloned()
+}
+
+/// The timestamps a run asks for. earwig keeps only the text. Cohere
+/// Transcribe 2 times its words with two more heads and a forced alignment on
+/// every decode unless told not to; other families keep the engine's default,
+/// which is no extra work for them and which Whisper needs to find its place
+/// in a long recording.
+fn timestamps_for(architecture: &str) -> tc::TimestampKind {
+    if architecture == "cohere_v2" {
+        tc::TimestampKind::None
+    } else {
+        tc::TimestampKind::Auto
+    }
 }
 
 enum Job {
@@ -264,6 +283,7 @@ impl TranscribeModel {
         let mut session = model.session().context("creating a session")?;
         let run = tc::RunOptions {
             language,
+            timestamps: timestamps_for(&info.architecture),
             ..tc::RunOptions::default()
         };
         // A first decode builds the GPU's pipelines, which can take seconds the
@@ -677,9 +697,10 @@ fn serve_stream(
     }
 }
 
-/// One batch run. Truncated or repeating output still yields its text.
+/// One batch run. Truncated or repeating output still yields its text; audio
+/// too short to decode yields none.
 fn decode(session: &mut tc::Session, run: &tc::RunOptions, pcm: &[f32]) -> Result<String, String> {
-    if pcm.is_empty() {
+    if pcm.len() < MIN_DECODE_SAMPLES {
         return Ok(String::new());
     }
     match session.run(pcm, run) {

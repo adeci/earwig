@@ -123,7 +123,7 @@ ttf-parser = "0.25"
 # loads its backends as modules beside it instead (earwig-transcribe's
 # `dynamic-backends`). Each target picks its backend in earwig-transcribe:
 # Metal on macOS, Vulkan elsewhere.
-transcribe-cpp = { version = "0.4.1", default-features = false }
+transcribe-cpp = { version = "0.6.0", default-features = false }
 
 # GPUI's Linux platform with one addition: moving a layer surface while it
 # is mapped, which the overlay's drag needs (`move_layer_surface`; see

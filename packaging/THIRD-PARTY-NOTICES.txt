@@ -13515,7 +13515,7 @@ DEALINGS IN THE SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- transcribe-cpp-sys 0.4.1 <https://github.com/handy-computer/transcribe.cpp>
+- transcribe-cpp-sys 0.6.0 <https://github.com/handy-computer/transcribe.cpp>
 
 Copyright 2013-2014 RAD Game Tools and Valve Software
 Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
@@ -13572,7 +13572,7 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 MIT License (MIT)
 
 Used by:
-- transcribe-cpp-sys 0.4.1 <https://github.com/handy-computer/transcribe.cpp>
+- transcribe-cpp-sys 0.6.0 <https://github.com/handy-computer/transcribe.cpp>
 
 Copyright 2024 Mozilla Foundation
 //
@@ -13953,7 +13953,7 @@ SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- transcribe-cpp-sys 0.4.1 <https://github.com/handy-computer/transcribe.cpp>
+- transcribe-cpp-sys 0.6.0 <https://github.com/handy-computer/transcribe.cpp>
 
 MIT License
 
@@ -14121,7 +14121,7 @@ SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- transcribe-cpp-sys 0.4.1 <https://github.com/handy-computer/transcribe.cpp>
+- transcribe-cpp-sys 0.6.0 <https://github.com/handy-computer/transcribe.cpp>
 
 MIT License
 
@@ -14203,8 +14203,9 @@ SOFTWARE.
 MIT License (MIT)
 
 Used by:
-- transcribe-cpp-sys 0.4.1 <https://github.com/handy-computer/transcribe.cpp>
-- transcribe-cpp 0.4.1 <https://github.com/handy-computer/transcribe.cpp>
+- transcribe-cpp-sys 0.6.0 <https://github.com/handy-computer/transcribe.cpp>
+- transcribe-cpp-types 0.6.0 <https://github.com/handy-computer/transcribe.cpp>
+- transcribe-cpp 0.6.0 <https://github.com/handy-computer/transcribe.cpp>
 
 MIT License
 

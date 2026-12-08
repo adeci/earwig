@@ -406,10 +406,13 @@ mod tests {
         assert!(table.yours.iter().all(|row| row.place == Place::Stored));
         assert_eq!(table.yours[3].name, "whisper-Q8_0");
         // The rest of the catalog, in its order.
-        assert_eq!(
-            ids(&table.available),
-            [catalog[2].id.clone(), catalog[4].id.clone()]
-        );
+        let rest: Vec<String> = catalog
+            .iter()
+            .enumerate()
+            .filter(|(index, _)| ![0, 1, 3].contains(index))
+            .map(|(_, entry)| entry.id.clone())
+            .collect();
+        assert_eq!(ids(&table.available), rest);
         assert!(table.available.iter().all(|row| row.place == Place::Remote));
         assert_eq!(ids(&table.untested), Vec::<String>::new());
     }
