@@ -11,8 +11,8 @@ Models come from the settings window or `earwig models` (`list`, `search`,
 `download`, `use`, `remove`). The accuracy and speed dots are
 [Handy](https://github.com/cjpais/Handy)'s measurements.
 
-Cohere Transcribe 2 can leave out fillers ("uh"), repeated words and false
-starts: choose **Clean** under **Style** on the model in use, or set
+Cohere Transcribe 2 and its Nano can leave out fillers ("uh"), repeated words
+and false starts: choose **Clean** under **Style** on the model in use, or set
 `[model] style = "clean"`. The default, `verbatim`, writes what was said as it
 was said.
 

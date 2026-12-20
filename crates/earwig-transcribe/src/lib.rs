@@ -158,9 +158,9 @@ fn listed_language(lang: &str, listed: &[String]) -> Option<String> {
 
 /// The timestamps a run asks for. earwig keeps only the text. Cohere
 /// Transcribe 2 times its words with two more heads and a forced alignment on
-/// every decode unless told not to; other families keep the engine's default,
-/// which is no extra work for them and which Whisper needs to find its place
-/// in a long recording.
+/// every decode unless told not to. Other families keep the engine's default:
+/// in transcribe.cpp 0.6.0 it costs them no extra decoding, and Whisper needs
+/// its timestamps to find its place in a long recording. Check with the crate.
 fn timestamps_for(architecture: &str) -> tc::TimestampKind {
     if architecture == "cohere_v2" {
         tc::TimestampKind::None

@@ -67,7 +67,7 @@ pub trait Model: Send {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ModelInfo {
-    /// GGUF `general.architecture`, e.g. `parakeet-unified`.
+    /// GGUF `general.architecture`, e.g. `parakeet`.
     pub architecture: String,
     pub streaming: bool,
     /// Compute backend actually in use, e.g. `vulkan`, `cpu`.

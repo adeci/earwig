@@ -36,7 +36,7 @@ use crate::ui::{UiState, edit_config, font};
 /// Hover group for a row's download mark and trash can.
 const ROW_GROUP: &str = "model-row";
 /// What the sidebar search finds the page by.
-const KEYWORDS: [&str; 4] = ["models", "downloads", "languages", "hugging face"];
+const KEYWORDS: [&str; 5] = ["models", "downloads", "languages", "style", "hugging face"];
 /// Width of the accuracy, speed and size columns at a row's end.
 const COLUMN: Pixels = px(56.);
 /// Width of the cancel or delete button after them.
